@@ -419,6 +419,54 @@
 
     .toast.show { transform: translate(-50%, 0); opacity: 1; }
 
+
+    .player-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 22px;
+      margin: 22px 0;
+      border: 1px solid rgba(183,255,84,.22);
+      border-radius: 18px;
+      background: linear-gradient(120deg, rgba(183,255,84,.08), rgba(167,139,250,.08));
+    }
+    .player-identity { min-width: 0; }
+    .player-name { margin: 5px 0 3px; font-size: 25px; font-weight: 900; overflow-wrap: anywhere; }
+    .level-pill {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 8px 12px; border-radius: 99px;
+      color: var(--green); background: rgba(183,255,84,.1);
+      font-size: 12px; font-weight: 900;
+    }
+    .xp-area { min-width: 180px; flex: 0 1 270px; }
+    .xp-meta { display: flex; justify-content: space-between; gap: 10px; color: var(--muted); font-size: 11px; font-weight: 800; }
+    .xp-track { height: 9px; margin-top: 9px; overflow: hidden; border-radius: 99px; background: #252c3c; }
+    .xp-fill { height: 100%; width: 0%; border-radius: inherit; background: var(--green); transition: width .3s; }
+    .profile-edit { display: flex; gap: 9px; margin: 12px 0 25px; }
+    .profile-edit input {
+      min-width: 0; flex: 1; padding: 13px 14px; color: var(--text);
+      border: 1px solid var(--border); border-radius: 12px; background: var(--panel);
+      font: inherit; outline: none;
+    }
+    .profile-edit input:focus { border-color: var(--green); }
+    .achievement-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .achievement {
+      padding: 17px; border: 1px solid var(--border); border-radius: 15px;
+      background: var(--panel); min-height: 135px;
+    }
+    .achievement.locked { opacity: .48; filter: saturate(.35); }
+    .achievement-icon { font-size: 24px; }
+    .achievement strong { display: block; margin: 9px 0 4px; font-size: 13px; }
+    .achievement small { color: var(--muted); line-height: 1.45; }
+    .achievement-status { display: block; margin-top: 9px; color: var(--green); font-size: 10px; font-weight: 900; letter-spacing: .7px; }
+    @media (max-width: 750px) {
+      .player-card { align-items: flex-start; flex-direction: column; }
+      .xp-area { width: 100%; flex: auto; }
+      .achievement-grid { grid-template-columns: 1fr 1fr; }
+      .profile-edit { flex-direction: column; }
+    }
+
     @media (max-width: 750px) {
       header { height: auto; min-height: 75px; flex-wrap: wrap; padding: 15px 0; }
       nav { order: 3; width: 100%; justify-content: space-between; }
@@ -587,6 +635,26 @@
         <h1>MON PROFIL.</h1>
         <p>Retrouve tes performances et suis ta progression.</p>
 
+        <div class="player-card">
+          <div class="player-identity">
+            <span class="stat-label">JOUEUR PLAYKIT</span>
+            <div class="player-name" id="profilePlayerName">Joueur</div>
+            <span class="level-pill" id="profileLevel">NIVEAU 1</span>
+          </div>
+          <div class="xp-area">
+            <div class="xp-meta">
+              <span>PROGRESSION XP</span>
+              <strong id="profileXpText">0 / 100 XP</strong>
+            </div>
+            <div class="xp-track"><div class="xp-fill" id="profileXpBar"></div></div>
+          </div>
+        </div>
+        <div class="profile-edit">
+          <input id="playerNameInput" type="text" maxlength="18" placeholder="Choisis ton pseudo (18 caractères max)" autocomplete="nickname">
+          <button class="primary-button" id="saveNameButton" type="button">ENREGISTRER LE PSEUDO</button>
+        </div>
+
+
         <div class="profile-grid">
           <div class="stat-card">
             <span class="stat-label">PARTIES JOUÉES</span>
@@ -625,6 +693,15 @@
           </div>
         </div>
 
+
+        <div class="section-heading">
+          <div>
+            <h2>Mes succès</h2>
+            <p>Joue pour débloquer toutes les récompenses.</p>
+          </div>
+        </div>
+        <div class="achievement-grid" id="achievementGrid"></div>
+
         <div class="section-heading">
           <div>
             <h2>Historique des parties</h2>
@@ -640,16 +717,18 @@
       </section>
     </main>
 
-    <footer>PLAYKIT LAB © 2026 · REACTION ARENA V3 · BUILT TO PLAY</footer>
+    <footer>PLAYKIT LAB © 2026 · REACTION ARENA V4 · BUILT TO PLAY</footer>
   </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
-    const STORAGE_KEY = "playkitArenaV3";
+    const STORAGE_KEY = "playkitArenaV4";
 
     const defaultData = {
       soundEnabled: true,
+      playerName: "Joueur",
+      xp: 0,
       totalGames: 0,
       totalRounds: 0,
       history: [],
@@ -662,16 +741,25 @@
 
     function loadData() {
       try {
-        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        let saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (!saved || typeof saved !== "object") {
+          const oldV3 = JSON.parse(localStorage.getItem("playkitArenaV3"));
+          if (oldV3 && typeof oldV3 === "object") {
+            saved = {
+              ...oldV3,
+              playerName: "Joueur",
+              xp: Math.max(0, Number(oldV3.totalRounds) || 0) * 10
+            };
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+          }
+        }
         if (!saved || typeof saved !== "object") return structuredClone(defaultData);
-
         return {
           ...structuredClone(defaultData),
           ...saved,
-          records: {
-            ...defaultData.records,
-            ...(saved.records || {})
-          },
+          playerName: typeof saved.playerName === "string" ? saved.playerName.slice(0, 18) : "Joueur",
+          xp: Math.max(0, Number(saved.xp) || 0),
+          records: { ...defaultData.records, ...(saved.records || {}) },
           history: Array.isArray(saved.history) ? saved.history : []
         };
       } catch (error) {
@@ -807,7 +895,67 @@
         : "—";
     }
 
+    function getLevelInfo(xp) {
+      const level = Math.floor(Math.max(0, xp) / 100) + 1;
+      const currentXp = Math.max(0, xp) % 100;
+      return { level, currentXp, nextLevelXp: 100 };
+    }
+
+    const achievements = [
+      { id: "first-game", icon: "🎮", title: "Première partie", description: "Termine ta première session.", unlocked: d => d.totalGames >= 1 },
+      { id: "ten-games", icon: "🔥", title: "Régularité", description: "Termine 10 sessions.", unlocked: d => d.totalGames >= 10 },
+      { id: "hundred-rounds", icon: "🎯", title: "Entraînement sérieux", description: "Valide 100 rounds.", unlocked: d => d.totalRounds >= 100 },
+      { id: "five-hundred-xp", icon: "⚡", title: "En progression", description: "Gagne 500 XP.", unlocked: d => d.xp >= 500 },
+      { id: "sprint-finished", icon: "🏁", title: "Sprinteur", description: "Termine un Sprint complet.", unlocked: d => d.history.some(h => h.modeKey === "sprint" && h.rounds >= 5) },
+      { id: "endurance-finished", icon: "🏆", title: "Endurant", description: "Termine une Endurance complète.", unlocked: d => d.history.some(h => h.modeKey === "endurance" && h.rounds >= 10) },
+      { id: "sub-300", icon: "💨", title: "Réflexes rapides", description: "Atteins une moyenne sous 300 ms.", unlocked: d => d.history.some(h => Number(h.average) < 300) },
+      { id: "sub-250", icon: "🚀", title: "Réflexes affûtés", description: "Atteins une moyenne sous 250 ms.", unlocked: d => d.history.some(h => Number(h.average) < 250) },
+      { id: "one-thousand-xp", icon: "💎", title: "Vétéran", description: "Accumule 1 000 XP.", unlocked: d => d.xp >= 1000 }
+    ];
+
+    function renderProgression() {
+      const info = getLevelInfo(data.xp);
+      $("profilePlayerName").textContent = data.playerName || "Joueur";
+      $("profileLevel").textContent = "NIVEAU " + info.level;
+      $("profileXpText").textContent = info.currentXp + " / 100 XP";
+      $("profileXpBar").style.width = info.currentXp + "%";
+      $("playerNameInput").value = data.playerName || "Joueur";
+
+      const grid = $("achievementGrid");
+      grid.replaceChildren();
+      achievements.forEach(item => {
+        const unlocked = item.unlocked(data);
+        const card = document.createElement("article");
+        card.className = "achievement" + (unlocked ? "" : " locked");
+        const icon = document.createElement("div");
+        icon.className = "achievement-icon";
+        icon.textContent = item.icon;
+        const title = document.createElement("strong");
+        title.textContent = item.title;
+        const description = document.createElement("small");
+        description.textContent = item.description;
+        const status = document.createElement("span");
+        status.className = "achievement-status";
+        status.textContent = unlocked ? "✓ DÉBLOQUÉ" : "🔒 VERROUILLÉ";
+        card.append(icon, title, description, status);
+        grid.appendChild(card);
+      });
+    }
+
+    function savePlayerName() {
+      const value = $("playerNameInput").value.trim().replace(/\s+/g, " ").slice(0, 18);
+      if (!value) {
+        showToast("Entre un pseudo avant d'enregistrer.");
+        return;
+      }
+      data.playerName = value;
+      saveData();
+      renderProgression();
+      showToast("Pseudo enregistré !");
+    }
+
     function renderProfile() {
+      renderProgression();
       $("profileGames").textContent = data.totalGames;
       $("profileRounds").textContent = data.totalRounds;
 
@@ -1004,6 +1152,9 @@
       const worst = hasResults ? Math.max(...times) : null;
 
       if (hasResults) {
+        const completedTarget = modes[session.mode].rounds;
+        const completedBonus = completedTarget !== null && times.length >= completedTarget ? 25 : 0;
+        data.xp += times.length * 10 + completedBonus;
         data.totalGames += 1;
         data.totalRounds += times.length;
 
@@ -1117,7 +1268,7 @@
       const url = URL.createObjectURL(file);
       const link = document.createElement("a");
       link.href = url;
-      link.download = "reaction-arena-mes-donnees.json";
+      link.download = "reaction-arena-v4-mes-donnees.json";
       link.click();
       URL.revokeObjectURL(url);
 
@@ -1132,6 +1283,7 @@
       if (!confirmed) return;
 
       data = structuredClone(defaultData);
+      localStorage.removeItem("playkitArenaV3");
       saveData();
       updateSoundButton();
       renderHomeStats();
@@ -1156,6 +1308,7 @@
     $("shareButton").addEventListener("click", shareResult);
     $("exportButton").addEventListener("click", exportData);
     $("resetButton").addEventListener("click", resetData);
+    $("saveNameButton").addEventListener("click", savePlayerName);
 
     $("replayButton").addEventListener("click", () => {
       if (session) startGame(session.mode);
