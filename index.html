@@ -460,10 +460,61 @@
     .achievement strong { display: block; margin: 9px 0 4px; font-size: 13px; }
     .achievement small { color: var(--muted); line-height: 1.45; }
     .achievement-status { display: block; margin-top: 9px; color: var(--green); font-size: 10px; font-weight: 900; letter-spacing: .7px; }
+
+    /* V5 — daily challenges, ranks and motion */
+    .daily-section { margin-top: 34px; }
+    .daily-heading { margin-top: 0; align-items: center; }
+    .daily-heading h2 { margin-top: 7px; }
+    .daily-refresh, .coming-soon-pill {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 8px 11px; border: 1px solid rgba(183,255,84,.2);
+      border-radius: 999px; color: var(--green); background: rgba(183,255,84,.07);
+      font-size: 10px; font-weight: 900; letter-spacing: .7px; white-space: nowrap;
+    }
+    .daily-challenge-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 13px; }
+    .daily-challenge {
+      position: relative; overflow: hidden; min-height: 170px; padding: 19px;
+      border: 1px solid var(--border); border-radius: 17px;
+      background: linear-gradient(145deg, rgba(26,33,51,.96), rgba(15,19,30,.96));
+      animation: rise-in .45s both;
+    }
+    .daily-challenge:nth-child(2) { animation-delay: .07s; }
+    .daily-challenge:nth-child(3) { animation-delay: .14s; }
+    .daily-challenge.done { border-color: rgba(183,255,84,.35); background: linear-gradient(145deg, rgba(42,57,38,.5), rgba(15,19,30,.96)); }
+    .daily-challenge-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .daily-icon { font-size: 23px; }
+    .daily-reward { color: var(--green); font-size: 11px; font-weight: 900; }
+    .daily-challenge h3 { margin: 13px 0 5px; font-size: 15px; }
+    .daily-challenge p { margin: 0; font-size: 12px; min-height: 39px; }
+    .daily-progress-track { height: 5px; margin-top: 14px; overflow: hidden; border-radius: 99px; background: #293044; }
+    .daily-progress-fill { height: 100%; width: 0; border-radius: inherit; background: var(--green); transition: width .35s ease; }
+    .daily-status { display: flex; justify-content: space-between; gap: 8px; margin-top: 8px; color: var(--muted); font-size: 10px; font-weight: 800; }
+    .daily-challenge.done .daily-status { color: var(--green); }
+    .home-progression-row { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; margin-top: 18px; }
+    .home-rank-card, .home-leaderboard-card {
+      padding: 22px; border: 1px solid var(--border); border-radius: 18px;
+      background: rgba(17,21,34,.82);
+    }
+    .home-rank-title { margin-top: 10px; font-size: 25px; font-weight: 950; letter-spacing: -.8px; }
+    .home-rank-card p, .home-leaderboard-card p { margin: 6px 0 14px; font-size: 12px; }
+    .home-leaderboard-card h3 { margin: 9px 0 0; font-size: 19px; }
+    .rank-track { height: 7px; margin-top: 10px; overflow: hidden; border-radius: 99px; background: #293044; }
+    .rank-fill { height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, var(--purple), var(--green)); transition: width .4s ease; }
+    .rank-meta { margin-top: 7px; color: var(--muted); font-size: 10px; font-weight: 800; }
+    .rank-pill { display: inline-flex; align-items: center; margin-top: 8px; padding: 7px 11px; border: 1px solid rgba(167,139,250,.25); border-radius: 99px; color: #d7caff; background: rgba(167,139,250,.09); font-size: 11px; font-weight: 900; }
+    .rank-progress-label { margin-top: 13px; color: var(--muted); font-size: 10px; font-weight: 800; }
+    .page.active { animation: page-in .28s ease both; }
+    .mode-card, .stat-card, .panel, .player-card, .achievement { animation: rise-in .4s ease both; }
+    @keyframes page-in { from { opacity: .35; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes rise-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
     @media (max-width: 750px) {
       .player-card { align-items: flex-start; flex-direction: column; }
       .xp-area { width: 100%; flex: auto; }
       .achievement-grid { grid-template-columns: 1fr 1fr; }
+      .daily-challenge-grid { grid-template-columns: 1fr; }
+      .home-progression-row { grid-template-columns: 1fr; }
+      .daily-heading { align-items: flex-start; flex-direction: column; }
       .profile-edit { flex-direction: column; }
     }
 
@@ -520,6 +571,34 @@
             </p>
             <button class="primary-button" data-page="play">ENTRER DANS L'ARÈNE ↗</button>
           </div>
+        </div>
+
+        <section class="daily-section" aria-labelledby="dailyTitle">
+          <div class="section-heading daily-heading">
+            <div>
+              <div class="eyebrow">OBJECTIFS RENOUVELÉS CHAQUE JOUR</div>
+              <h2 id="dailyTitle">Défis du jour.</h2>
+              <p id="dailyDateLabel">Tes objectifs du jour t'attendent.</p>
+            </div>
+            <div class="daily-refresh">↻ RESET QUOTIDIEN</div>
+          </div>
+          <div class="daily-challenge-grid" id="dailyChallengeGrid"></div>
+        </section>
+
+        <div class="home-progression-row">
+          <section class="home-rank-card">
+            <div class="eyebrow">TA PROGRESSION</div>
+            <div class="home-rank-title" id="homeRankName">🥉 BRONZE</div>
+            <p id="homeRankText">Continue à jouer pour monter en rang.</p>
+            <div class="rank-track"><div class="rank-fill" id="homeRankBar"></div></div>
+            <div class="rank-meta" id="homeRankMeta">0 XP</div>
+          </section>
+          <section class="home-leaderboard-card">
+            <div class="eyebrow">PLAYKIT COMPETITIVE</div>
+            <h3>Classement mondial</h3>
+            <p>Le classement en ligne arrive dans une prochaine étape avec comptes joueurs et sauvegarde serveur. Aucun faux score : tes records restent disponibles dans ton profil.</p>
+            <span class="coming-soon-pill">EN PRÉPARATION</span>
+          </section>
         </div>
 
         <div class="section-heading">
@@ -640,6 +719,7 @@
             <span class="stat-label">JOUEUR PLAYKIT</span>
             <div class="player-name" id="profilePlayerName">Joueur</div>
             <span class="level-pill" id="profileLevel">NIVEAU 1</span>
+            <span class="rank-pill" id="profileRank">🥉 BRONZE</span>
           </div>
           <div class="xp-area">
             <div class="xp-meta">
@@ -647,6 +727,8 @@
               <strong id="profileXpText">0 / 100 XP</strong>
             </div>
             <div class="xp-track"><div class="xp-fill" id="profileXpBar"></div></div>
+            <div class="rank-progress-label" id="profileRankText">0 XP avant le prochain rang</div>
+            <div class="rank-track"><div class="rank-fill" id="profileRankBar"></div></div>
           </div>
         </div>
         <div class="profile-edit">
@@ -717,18 +799,19 @@
       </section>
     </main>
 
-    <footer>PLAYKIT LAB © 2026 · REACTION ARENA V4 · BUILT TO PLAY</footer>
+    <footer>PLAYKIT LAB © 2026 · REACTION ARENA V5 · BUILT TO PLAY</footer>
   </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
-    const STORAGE_KEY = "playkitArenaV4";
+    const STORAGE_KEY = "playkitArenaV5";
 
     const defaultData = {
       soundEnabled: true,
       playerName: "Joueur",
       xp: 0,
+      dailyClaims: [],
       totalGames: 0,
       totalRounds: 0,
       history: [],
@@ -743,12 +826,15 @@
       try {
         let saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
         if (!saved || typeof saved !== "object") {
-          const oldV3 = JSON.parse(localStorage.getItem("playkitArenaV3"));
-          if (oldV3 && typeof oldV3 === "object") {
+          const oldV4 = JSON.parse(localStorage.getItem("playkitArenaV4"));
+          const oldV3 = oldV4 ? null : JSON.parse(localStorage.getItem("playkitArenaV3"));
+          const previous = oldV4 || oldV3;
+          if (previous && typeof previous === "object") {
             saved = {
-              ...oldV3,
-              playerName: "Joueur",
-              xp: Math.max(0, Number(oldV3.totalRounds) || 0) * 10
+              ...previous,
+              playerName: typeof previous.playerName === "string" ? previous.playerName : "Joueur",
+              xp: Math.max(0, Number(previous.xp) || (Number(previous.totalRounds) || 0) * 10),
+              dailyClaims: []
             };
             localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
           }
@@ -759,6 +845,7 @@
           ...saved,
           playerName: typeof saved.playerName === "string" ? saved.playerName.slice(0, 18) : "Joueur",
           xp: Math.max(0, Number(saved.xp) || 0),
+          dailyClaims: Array.isArray(saved.dailyClaims) ? saved.dailyClaims : [],
           records: { ...defaultData.records, ...(saved.records || {}) },
           history: Array.isArray(saved.history) ? saved.history : []
         };
@@ -893,12 +980,140 @@
       $("homeBest").textContent = averages.length
         ? formatTime(Math.min(...averages))
         : "—";
+      renderRank();
+      renderDailyChallenges();
     }
 
     function getLevelInfo(xp) {
       const level = Math.floor(Math.max(0, xp) / 100) + 1;
       const currentXp = Math.max(0, xp) % 100;
       return { level, currentXp, nextLevelXp: 100 };
+    }
+
+    const ranks = [
+      { name: "BRONZE", icon: "🥉", min: 0, max: 300 },
+      { name: "SILVER", icon: "🥈", min: 300, max: 700 },
+      { name: "GOLD", icon: "🥇", min: 700, max: 1200 },
+      { name: "DIAMOND", icon: "💎", min: 1200, max: 2000 },
+      { name: "ELITE", icon: "👑", min: 2000, max: null }
+    ];
+
+    function getRankInfo(xp) {
+      const value = Math.max(0, Number(xp) || 0);
+      const rank = [...ranks].reverse().find(item => value >= item.min) || ranks[0];
+      const next = ranks[ranks.indexOf(rank) + 1] || null;
+      const progress = next ? ((value - rank.min) / (next.min - rank.min)) * 100 : 100;
+      return { ...rank, next, progress, remaining: next ? Math.max(0, next.min - value) : 0 };
+    }
+
+    function renderRank() {
+      const info = getRankInfo(data.xp);
+      const label = `${info.icon} ${info.name}`;
+      $("homeRankName").textContent = label;
+      $("homeRankText").textContent = info.next
+        ? `${info.remaining} XP avant le rang ${info.next.name}.`
+        : "Rang maximum atteint. Tu es au sommet !";
+      $("homeRankBar").style.width = info.progress + "%";
+      $("homeRankMeta").textContent = info.next
+        ? `${data.xp} XP · prochain rang à ${info.next.min} XP`
+        : `${data.xp} XP · rang maximum`;
+      $("profileRank").textContent = label;
+      $("profileRankText").textContent = info.next
+        ? `${info.remaining} XP avant ${info.next.name}`
+        : "Tu as atteint le rang maximum.";
+      $("profileRankBar").style.width = info.progress + "%";
+    }
+
+    function getLocalDateKey(value = new Date()) {
+      const date = value instanceof Date ? value : new Date(value);
+      if (Number.isNaN(date.getTime())) return "";
+      return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+    }
+
+    const dailyChallenges = [
+      {
+        id: "daily-sprint", icon: "🏁", title: "Sprinteur du jour",
+        description: "Termine un Sprint complet de 5 rounds.", reward: 50,
+        completed: sessions => sessions.some(item => item.modeKey === "sprint" && item.rounds >= 5)
+      },
+      {
+        id: "daily-endurance", icon: "🏆", title: "Mental d'acier",
+        description: "Termine une Endurance complète de 10 rounds.", reward: 70,
+        completed: sessions => sessions.some(item => item.modeKey === "endurance" && item.rounds >= 10)
+      },
+      {
+        id: "daily-fast", icon: "⚡", title: "Réflexes éclair",
+        description: "Réalise une moyenne inférieure à 300 ms.", reward: 50,
+        completed: sessions => sessions.some(item => Number(item.average) < 300)
+      }
+    ];
+
+    function getTodaySessions() {
+      const today = getLocalDateKey();
+      return data.history.filter(item => getLocalDateKey(item.date) === today);
+    }
+
+    function claimDailyRewards() {
+      const today = getLocalDateKey();
+      const sessions = getTodaySessions();
+      const claimed = new Set(data.dailyClaims.filter(item => item.date === today).map(item => item.id));
+      let rewardTotal = 0;
+      dailyChallenges.forEach(challenge => {
+        if (challenge.completed(sessions) && !claimed.has(challenge.id)) {
+          data.dailyClaims.push({ date: today, id: challenge.id });
+          data.xp += challenge.reward;
+          rewardTotal += challenge.reward;
+        }
+      });
+      data.dailyClaims = data.dailyClaims.slice(-90);
+      return rewardTotal;
+    }
+
+    function renderDailyChallenges() {
+      const today = new Date();
+      $("dailyDateLabel").textContent = today.toLocaleDateString("fr-FR", {
+        weekday: "long", day: "numeric", month: "long"
+      });
+      const sessions = getTodaySessions();
+      const claimed = new Set(data.dailyClaims
+        .filter(item => item.date === getLocalDateKey())
+        .map(item => item.id));
+      const grid = $("dailyChallengeGrid");
+      grid.replaceChildren();
+      dailyChallenges.forEach(challenge => {
+        const done = challenge.completed(sessions);
+        const rewarded = claimed.has(challenge.id);
+        const card = document.createElement("article");
+        card.className = "daily-challenge" + (done ? " done" : "");
+        const top = document.createElement("div");
+        top.className = "daily-challenge-top";
+        const icon = document.createElement("span");
+        icon.className = "daily-icon";
+        icon.textContent = challenge.icon;
+        const reward = document.createElement("span");
+        reward.className = "daily-reward";
+        reward.textContent = `+${challenge.reward} XP`;
+        top.append(icon, reward);
+        const title = document.createElement("h3");
+        title.textContent = challenge.title;
+        const description = document.createElement("p");
+        description.textContent = challenge.description;
+        const track = document.createElement("div");
+        track.className = "daily-progress-track";
+        const fill = document.createElement("div");
+        fill.className = "daily-progress-fill";
+        fill.style.width = done ? "100%" : "0%";
+        track.appendChild(fill);
+        const status = document.createElement("div");
+        status.className = "daily-status";
+        const state = document.createElement("span");
+        state.textContent = rewarded ? "✓ RÉCOMPENSE RÉCUPÉRÉE" : done ? "OBJECTIF ATTEINT" : "À COMPLÉTER";
+        const count = document.createElement("span");
+        count.textContent = done ? "1 / 1" : "0 / 1";
+        status.append(state, count);
+        card.append(top, title, description, track, status);
+        grid.appendChild(card);
+      });
     }
 
     const achievements = [
@@ -920,6 +1135,7 @@
       $("profileXpText").textContent = info.currentXp + " / 100 XP";
       $("profileXpBar").style.width = info.currentXp + "%";
       $("playerNameInput").value = data.playerName || "Joueur";
+      renderRank();
 
       const grid = $("achievementGrid");
       grid.replaceChildren();
@@ -1150,6 +1366,7 @@
       const avg = hasResults ? average(times) : null;
       const best = hasResults ? Math.min(...times) : null;
       const worst = hasResults ? Math.max(...times) : null;
+      let dailyRewardEarned = 0;
 
       if (hasResults) {
         const completedTarget = modes[session.mode].rounds;
@@ -1175,6 +1392,7 @@
         });
 
         data.history = data.history.slice(0, 30);
+        dailyRewardEarned = claimDailyRewards();
         saveData();
       }
 
@@ -1223,6 +1441,7 @@
       updateGameDisplay();
       renderHomeStats();
       renderProfile();
+      if (dailyRewardEarned > 0) showToast(`Défi quotidien validé : +${dailyRewardEarned} XP bonus !`);
 
       $("gameResult").scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
@@ -1268,7 +1487,7 @@
       const url = URL.createObjectURL(file);
       const link = document.createElement("a");
       link.href = url;
-      link.download = "reaction-arena-v4-mes-donnees.json";
+      link.download = "reaction-arena-v5-mes-donnees.json";
       link.click();
       URL.revokeObjectURL(url);
 
@@ -1277,18 +1496,19 @@
 
     function resetData() {
       const confirmed = confirm(
-        "Veux-tu vraiment supprimer toutes les statistiques et l'historique de REACTION ARENA V3 ? Cette action est irréversible."
+        "Veux-tu vraiment supprimer toutes les statistiques, les défis et la progression de REACTION ARENA V5 ? Cette action est irréversible."
       );
 
       if (!confirmed) return;
 
       data = structuredClone(defaultData);
       localStorage.removeItem("playkitArenaV3");
+      localStorage.removeItem("playkitArenaV4");
       saveData();
       updateSoundButton();
       renderHomeStats();
       renderProfile();
-      showToast("Tes données V3 ont été réinitialisées.");
+      showToast("Tes données V5 ont été réinitialisées.");
     }
 
     // Navigation
